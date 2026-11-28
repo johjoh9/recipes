@@ -5,6 +5,7 @@ Persönliche Sammlung erprobter Lieblingsrezepte im [Cooklang-Format](https://co
 [Webapp](https://johjoh9.github.io/recipes/)
 
 ## Hauptgerichte
+- [Miso-Ramen mit knusprigem Tofu](rezepte/hauptgerichte/miso-ramen-mit-knusprigem-tofu.cook)
 - [Soja-Geschnetzeltes in cremiger Paprikasoße](rezepte/hauptgerichte/soja-geschnetzeltes-paprikasosse.cook)
 
 ## Konventionen
