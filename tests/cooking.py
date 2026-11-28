@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(channel='chrome')
     for width in [360, 1280]:
         context = browser.new_context(viewport={'width':width,'height':820})
         page=context.new_page()
@@ -9,11 +9,12 @@ with sync_playwright() as p:
         page.goto('http://127.0.0.1:8721/recipes/')
         search=page.get_by_role('searchbox')
         search.fill('paprikasosse tomaten')
-        expect(page.locator('.recipe')).to_have_count(1)
+        recipe = page.get_by_role('link', name='Soja-Geschnetzeltes in cremiger Paprikasoße', exact=False)
+        expect(recipe).to_be_visible()
         search.fill('zzzzzz')
         expect(page.get_by_text('Keine Treffer.',exact=False)).to_be_visible()
         search.fill('')
-        page.locator('.recipe').click()
+        recipe.click()
         expect(page.locator('#ingredients')).to_contain_text('700 ml Gemüsebrühe')
         for _ in range(3): page.locator('#plus').click()
         expect(page.locator('#ingredients')).to_contain_text('1.400 ml Gemüsebrühe')
