@@ -1,12 +1,46 @@
-import json,re,shutil
+"""Build the static cookbook from its documented Cooklang subset."""
+import hashlib
+import json
+import re
+import shutil
+from collections import Counter
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]
-out=root/'dist'; shutil.copytree(root/'web',out,dirs_exist_ok=True)
-recipes=[]
-for p in sorted((root/'rezepte').rglob('*.cook')):
-    raw=p.read_text(encoding='utf-8'); parts=raw.split('---',2); meta=parts[1]; body=parts[2].strip()
-    title=re.search(r'^title:\s*(.+)$',meta,re.M).group(1)
-    servings=int(re.search(r'^servings:\s*(\d+)',meta,re.M).group(1))
-    tags=re.findall(r'^\s*-\s*(.+)$',meta,re.M)
-    recipes.append(dict(id=p.stem,title=title,servings=servings,tags=tags,body=body,category=p.parent.name))
-(out/'recipes.json').write_text(json.dumps(recipes,ensure_ascii=False),encoding='utf-8')
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "rezepte"
+OUT = ROOT / "dist"
+
+
+def recipe(path, recipe_id):
+    raw = path.read_text(encoding="utf-8")
+    header = re.fullmatch(r"---\s*\n(.*?)\n---[ \t]*\n(.*)", raw, re.S)
+    if not header:
+        raise ValueError(f"{path}: YAML-Frontmatter fehlt")
+    meta, body = header.groups()
+    title = re.search(r"^title:[ \t]*(\S[^\n]*)$", meta, re.M)
+    servings = re.search(r"^servings:[ \t]*([1-9]\d*)[ \t]*$", meta, re.M)
+    if not title or not servings or not body.strip():
+        raise ValueError(f"{path}: Titel, positive Portionszahl und Zubereitung erforderlich")
+    tags = re.search(r"^tags:[ \t]*\n((?:[ \t]+-[ \t]+[^\n]+(?:\n|$))+)", meta, re.M)
+    return dict(id=recipe_id, title=title[1].strip(), servings=int(servings[1]),
+                tags=[line.strip()[2:].strip() for line in tags[1].splitlines()] if tags else [],
+                body=body.strip(), category=path.parent.name)
+
+
+def build():
+    paths = sorted(SOURCE.rglob("*.cook"))
+    counts = Counter(path.stem for path in paths)
+    recipes = [recipe(p, p.stem if counts[p.stem] == 1 else p.relative_to(SOURCE).with_suffix("").as_posix())
+               for p in paths]
+    shutil.copytree(ROOT / "web", OUT, dirs_exist_ok=True)
+    (OUT / "recipes.json").write_text(json.dumps(recipes, ensure_ascii=False), encoding="utf-8")
+    digest = hashlib.sha256()
+    for path in [*sorted((ROOT / "web").glob("*")), OUT / "recipes.json"]:
+        if path.is_file():
+            digest.update(path.name.encode() + b"\0" + path.read_bytes())
+    worker = OUT / "sw.js"
+    worker.write_text(worker.read_text().replace("__BUILD__", digest.hexdigest()[:16]))
+
+
+if __name__ == "__main__":
+    build()

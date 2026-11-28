@@ -1,1 +1,47 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f3eb"><title>Lieblingsrezepte</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body><main><header><small>MEIN KOCHBUCH</small><h1>Lieblingsrezepte<span>.</span></h1><p>Erprobt. Für gut befunden. Wieder kochen.</p></header><section id="overview"><label for="search">Rezepte finden</label><input id="search" type="search" placeholder="Name, Zutat oder Kategorie …"><div id="cards"></div></section><article id="detail" hidden></article><p id="status" role="status"></p></main><script src="app.js" defer></script></body></html>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ec">
+  <title>Lieblingsrezepte</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><a href="#" class="brand"><img src="icon.svg" width="30" height="30" alt="">Mein Kochbuch</a></header>
+  <main>
+    <section id="overview">
+      <h1>Lieblingsrezepte<span>.</span></h1>
+      <label for="search">Sammlung durchsuchen</label>
+      <input id="search" type="search" placeholder="Rezept, Zutat oder Kategorie">
+      <p id="count" role="status"></p>
+      <div id="cards"></div>
+    </section>
+    <article id="detail" hidden>
+      <a href="#" class="back">← Alle Rezepte</a>
+      <p class="category" id="category"></p>
+      <h1 id="title" tabindex="-1"></h1>
+      <div id="tags"></div>
+      <div class="columns">
+        <section class="pantry">
+          <h2>Zutaten</h2>
+          <div class="portions">
+            <button id="minus" aria-label="Eine Portion weniger">−</button>
+            <strong id="servings" aria-live="polite"></strong>
+            <button id="plus" aria-label="Eine Portion mehr">+</button>
+          </div>
+          <ul id="ingredients"></ul>
+        </section>
+        <section><h2>Zubereitung</h2><ol id="steps"></ol><div id="notes"></div></section>
+      </div>
+      <footer><button id="reset">Häkchen zurücksetzen</button><button id="print">Rezept drucken</button></footer>
+    </article>
+    <p id="status" role="status">Rezepte werden geladen …</p>
+    <button id="retry" hidden>Erneut laden</button>
+    <noscript>Zum Anzeigen der Rezepte bitte JavaScript aktivieren.</noscript>
+  </main>
+</body>
+</html>
